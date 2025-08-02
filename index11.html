@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Clarity – Decision Matrix</title>
+
+  <!-- Load saved theme or fallback to system preference -->
+  <script>
+    const userPref = localStorage.getItem("theme");
+    const systemPref = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+    document.documentElement.setAttribute("data-theme", userPref || systemPref);
+  </script>
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;600&display=swap');
+
+    :root {
+      --bg: linear-gradient(135deg, #f0f0f0, #ffffff);
+      --text: #111;
+      --card: rgba(255, 255, 255, 0.5);
+      --glass-border: rgba(0, 0, 0, 0.1);
+    }
+
+    [data-theme="dark"] {
+      --bg: linear-gradient(135deg, #1e1e2f, #3e3e55);
+      --text: #fff;
+      --card: rgba(255, 255, 255, 0.1);
+      --glass-border: rgba(255, 255, 255, 0.2);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Poppins', sans-serif;
+      transition: background 0.5s, color 0.5s, border 0.5s;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 2rem 1rem 4rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transition: background 0.5s, color 0.5s;
+    }
+
+    h1 {
+      text-align: center;
+      font-size: clamp(1.8rem, 4vw, 3rem);
+      margin-bottom: 2rem;
+    }
+
+    .toggle {
+      position: absolute;
+      top: 1rem;
+      right: 1rem;
+    }
+
+    .toggle button {
+      background: var(--card);
+      border: 1px solid var(--glass-border);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 0.4rem 0.8rem;
+      font-size: 0.9rem;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      transition: background 0.5s, color 0.5s, border 0.5s;
+    }
+
+    .matrix {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1.5rem;
+      width: 100%;
+      max-width: 1000px;
+    }
+
+    .quadrant {
+      background: var(--card);
+      border-radius: 20px;
+      border: 1px solid var(--glass-border);
+      backdrop-filter: blur(10px);
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      min-height: 260px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+      transition: background 0.5s, border 0.5s, color 0.5s;
+    }
+
+    .quadrant h2 {
+      font-size: 1.1rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .task-list {
+      flex: 1;
+      overflow-y: auto;
+      margin-bottom: 0.5rem;
+      max-height: 200px;
+    }
+
+    .task {
+      background: rgba(255, 255, 255, 0.2);
+      padding: 0.5rem 0.6rem;
+      margin-bottom: 0.5rem;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: background 0.5s, color 0.5s;
+    }
+
+    .task button {
+      background: transparent;
+      border: none;
+      color: var(--text);
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 1rem;
+      transition: color 0.5s;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      padding: 0.5rem;
+      border-radius: 10px;
+      border: 1px solid var(--glass-border);
+      background: var(--card);
+      color: var(--text);
+      margin-top: 0.5rem;
+      transition: background 0.5s, color 0.5s, border 0.5s;
+    }
+
+    .controls {
+      margin-top: 2rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      justify-content: center;
+    }
+
+    .controls button {
+      background: var(--card);
+      border: 1px solid var(--glass-border);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 0.5rem 1rem;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      transition: background 0.5s, color 0.5s, border 0.5s;
+    }
+
+    @media (max-width: 500px) {
+      .controls {
+        flex-direction: column;
+        align-items: center;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="toggle">
+    <button onclick="toggleTheme()">🌗 Toggle Theme</button>
+  </div>
+
+  <h1>Clarity – Eisenhower Matrix</h1>
+
+  <div class="matrix">
+    <div class="quadrant" data-id="urgent-important">
+      <h2>✅ Urgent & Important</h2>
+      <div class="task-list" id="urgent-important-list"></div>
+      <input type="text" placeholder="Add task..." onkeydown="handleAdd(event, 'urgent-important')">
+    </div>
+    <div class="quadrant" data-id="not-urgent-important">
+      <h2>🧠 Not Urgent but Important</h2>
+      <div class="task-list" id="not-urgent-important-list"></div>
+      <input type="text" placeholder="Add task..." onkeydown="handleAdd(event, 'not-urgent-important')">
+    </div>
+    <div class="quadrant" data-id="urgent-not-important">
+      <h2>🚨 Urgent but Not Important</h2>
+      <div class="task-list" id="urgent-not-important-list"></div>
+      <input type="text" placeholder="Add task..." onkeydown="handleAdd(event, 'urgent-not-important')">
+    </div>
+    <div class="quadrant" data-id="not-urgent-not-important">
+      <h2>🧹 Not Urgent & Not Important</h2>
+      <div class="task-list" id="not-urgent-not-important-list"></div>
+      <input type="text" placeholder="Add task..." onkeydown="handleAdd(event, 'not-urgent-not-important')">
+    </div>
+  </div>
+
+  <div class="controls">
+    <button onclick="saveTasks()">💾 Save</button>
+    <button onclick="loadTasks()">📂 Load</button>
+    <button onclick="clearTasks()">🗑 Clear</button>
+  </div>
+
+  <script>
+    function toggleTheme() {
+      const current = document.documentElement.getAttribute("data-theme");
+      const next = current === "dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", next);
+      localStorage.setItem("theme", next);
+    }
+
+    function handleAdd(e, id) {
+      if (e.key === "Enter" && e.target.value.trim()) {
+        const list = document.getElementById(id + "-list");
+        const div = document.createElement("div");
+        div.className = "task";
+        div.innerHTML = `<span>${e.target.value.trim()}</span><button onclick="this.parentElement.remove()">×</button>`;
+        list.appendChild(div);
+        e.target.value = "";
+      }
+    }
+
+    function saveTasks() {
+      const data = {};
+      document.querySelectorAll(".quadrant").forEach(q => {
+        const id = q.getAttribute("data-id");
+        const tasks = Array.from(q.querySelectorAll(".task span")).map(t => t.textContent);
+        data[id] = tasks;
+      });
+      localStorage.setItem("matrix-tasks", JSON.stringify(data));
+      alert("✅ Tasks saved");
+    }
+
+    function loadTasks() {
+      const data = JSON.parse(localStorage.getItem("matrix-tasks") || "{}");
+      Object.keys(data).forEach(id => {
+        const list = document.getElementById(id + "-list");
+        list.innerHTML = "";
+        data[id].forEach(task => {
+          const div = document.createElement("div");
+          div.className = "task";
+          div.innerHTML = `<span>${task}</span><button onclick="this.parentElement.remove()">×</button>`;
+          list.appendChild(div);
+        });
+      });
+    }
+
+    function clearTasks() {
+      if (confirm("Are you sure you want to clear all tasks?")) {
+        document.querySelectorAll(".task-list").forEach(list => list.innerHTML = "");
+        localStorage.removeItem("matrix-tasks");
+      }
+    }
+
+    window.addEventListener("load", loadTasks);
+  </script>
+</body>
+</html>
